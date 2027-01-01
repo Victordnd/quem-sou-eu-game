@@ -136,7 +136,9 @@ export default function App() {
   const [deck, setDeck] = useState([]);
   const [cardIndex, setCardIndex] = useState(0);
   const [revealed, setRevealed] = useState([]);
-  const [turn, setTurn] = useState(0);
+  const [turn, setTurn] = useState(1);
+  const [reader, setReader] = useState(0);
+  const [lastReaderPoints, setLastReaderPoints] = useState(0);
   const [answerShown, setAnswerShown] = useState(false);
   const [lastPoints, setLastPoints] = useState(null);
   const [readerPeeking, setReaderPeeking] = useState(false);
@@ -231,7 +233,8 @@ export default function App() {
     setDeck(shuffle(pool).slice(0, matchLength === 0 ? pool.length : matchLength));
     setCardIndex(0);
     setRevealed([]);
-    setTurn(0);
+    setReader(0);
+    setTurn(players.length > 1 ? 1 : 0);
     setAnswerShown(false);
     setLastPoints(null);
     setScreen('draw');
@@ -262,7 +265,10 @@ export default function App() {
     setRevealed([]);
     setAnswerShown(false);
     setLastPoints(null);
-    setTurn((current) => (current + 1) % players.length);
+    setLastReaderPoints(0);
+    const nextReader = (reader + 1) % players.length;
+    setReader(nextReader);
+    setTurn((nextReader + 1) % players.length);
     setScreen('draw');
   }
 
@@ -275,11 +281,14 @@ export default function App() {
   function guessRight() {
     if (answerShown || cluesRead === 0) return;
     setPlayers((current) =>
-      current.map((player, index) =>
-        index === turn ? { ...player, score: player.score + pointsNow } : player,
-      ),
+      current.map((player, index) => {
+        if (index === turn) return { ...player, score: player.score + pointsNow };
+        if (index === reader) return { ...player, score: player.score + cluesRead };
+        return player;
+      }),
     );
     setLastPoints(pointsNow);
+    setLastReaderPoints(cluesRead);
     Vibration.vibrate([0, 80, 60, 140]);
     sound('correct');
     setAnswerShown(true);
@@ -288,11 +297,21 @@ export default function App() {
   function guessWrong() {
     if (answerShown) return;
     sound('wrong');
-    setTurn((current) => (current + 1) % players.length);
+    setTurn((current) => {
+      let next = (current + 1) % players.length;
+      if (next === reader) next = (next + 1) % players.length;
+      return next;
+    });
   }
 
   function giveUpCard() {
+    setPlayers((current) =>
+      current.map((player, index) =>
+        index === reader ? { ...player, score: player.score + cluesRead } : player,
+      ),
+    );
     setLastPoints(0);
+    setLastReaderPoints(cluesRead);
     setAnswerShown(true);
   }
 
@@ -321,7 +340,7 @@ export default function App() {
         <View style={styles.drawContainer}>
           <Text style={[styles.title, { color: ui.text }]}>Baralho</Text>
           <Text style={[styles.subtitle, { color: ui.muted }]}>
-            Vez de {players[turn]?.name} · {remaining} {remaining === 1 ? 'carta restante' : 'cartas restantes'}
+            📖 Leitor: {players[reader]?.name} · 🎯 Começa: {players[turn]?.name} · {remaining} {remaining === 1 ? 'carta restante' : 'cartas restantes'}
           </Text>
           <Pressable onPress={drawCard} style={styles.deckPressable}>
             <Animated.View
@@ -362,8 +381,9 @@ export default function App() {
           </View>
           <Text style={[styles.title, { color: ui.text }]}>Quem Sou Eu?</Text>
           <Text style={styles.subtitle}>
-            Um celular para a mesa. Puxe uma carta do baralho, revele as dicas e
-            acerte com o menor número de dicas para ganhar mais pontos.
+            Um celular para a mesa. A cada carta um jogador é o leitor 📖 e os
+            outros tentam acertar: quanto menos dicas, mais pontos para quem
+            acerta — e o leitor ganha 1 ponto por dica lida.
           </Text>
 
           <View style={styles.categoryRow}>
@@ -598,7 +618,7 @@ export default function App() {
                   {player.name.charAt(0).toUpperCase()}
                 </Text>
               </View>
-              <Text style={styles.scoreChipName}>{player.name}</Text>
+              <Text style={styles.scoreChipName}>{index === reader ? '📖 ' : index === turn && !answerShown ? '🎯 ' : ''}{player.name}</Text>
               <Text style={styles.scoreChipPoints}>{player.score}</Text>
             </View>
           ))}
@@ -633,13 +653,13 @@ export default function App() {
                 <Text style={[styles.answer, { color: ui.cardText }]}>{card.answer}</Text>
                 <Text style={styles.result}>
                   {lastPoints > 0
-                    ? `🎉 ${players[turn].name} acertou e ganhou ${lastPoints} ${lastPoints === 1 ? 'ponto' : 'pontos'}!`
-                    : 'Ninguém pontuou nesta carta.'}
+                    ? `🎉 ${players[turn].name} acertou e ganhou ${lastPoints} ${lastPoints === 1 ? 'ponto' : 'pontos'}! 📖 ${players[reader].name} (leitor) ganhou ${lastReaderPoints} ${lastReaderPoints === 1 ? 'ponto' : 'pontos'} pelas dicas lidas.`
+                    : `Ninguém acertou. 📖 ${players[reader].name} (leitor) ganhou ${lastReaderPoints} ${lastReaderPoints === 1 ? 'ponto' : 'pontos'} pelas dicas lidas.`}
                 </Text>
               </>
             ) : (
               <Text style={[styles.turnText, { color: ui.cardText }]}>
-                Vez de{' '}
+                📖 <Text style={{ color: PLAYER_COLORS[reader] }}>{players[reader].name}</Text> lê · 🎯 vez de{' '}
                 <Text style={{ color: PLAYER_COLORS[turn] }}>{players[turn].name}</Text>
               </Text>
             )}
@@ -707,7 +727,7 @@ export default function App() {
             <Text style={styles.readerButtonText}>
               {readerPeeking
                 ? `👁️ Resposta: ${card.answer}`
-                : '👁️ Leitor: segure para ver a resposta'}
+                : `👁️ ${players[reader].name} (leitor): segure para ver a resposta`}
             </Text>
           </Pressable>
         )}
