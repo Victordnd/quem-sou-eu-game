@@ -125,6 +125,7 @@ export default function App() {
   const [answerShown, setAnswerShown] = useState(false);
   const [lastPoints, setLastPoints] = useState(null);
   const [readerPeeking, setReaderPeeking] = useState(false);
+  const [clueOrder, setClueOrder] = useState([]);
   const [appTheme, setAppTheme] = useState('escuro');
   const ui = APP_THEMES[appTheme];
   const deckAnim = useRef(new Animated.Value(0)).current;
@@ -142,6 +143,12 @@ export default function App() {
     () => [...players].sort((a, b) => b.score - a.score),
     [players],
   );
+
+  useEffect(() => {
+    if (deck[cardIndex]) {
+      setClueOrder(shuffle(deck[cardIndex].clues.map((_, i) => i)));
+    }
+  }, [cardIndex, deck]);
 
   useEffect(() => {
     cardAnim.setValue(0);
@@ -305,7 +312,7 @@ export default function App() {
           </View>
           <Text style={[styles.title, { color: ui.text }]}>Quem Sou Eu?</Text>
           <Text style={styles.subtitle}>
-            Um celular para a mesa. Puxe uma carta, escolha o número da dica e
+            Um celular para a mesa. Puxe uma carta do baralho, revele as dicas e
             acerte com o menor número de dicas para ganhar mais pontos.
           </Text>
 
@@ -460,8 +467,8 @@ export default function App() {
             ]}
           />
         </View>
-        <Text style={styles.deckInfo}>
-          Carta {cardIndex + 1} de {deck.length}
+        <Text style={[styles.deckInfo, { color: ui.muted }]}>
+          {deck.length - cardIndex} cartas no baralho
         </Text>
 
         <Animated.View style={[styles.card, { backgroundColor: ui.cardBg }, cardTransform]}>
@@ -493,7 +500,7 @@ export default function App() {
             )}
 
             <View style={styles.clueGrid}>
-              {card.clues.map((clue, index) => {
+              {(clueOrder.length ? clueOrder : card.clues.map((_, i) => i)).map((index) => {
                 const isRead = revealed.includes(index);
                 const isLast = index === lastClue;
                 return (
@@ -508,7 +515,7 @@ export default function App() {
                       pressed && !isRead && styles.clueNumberPressed,
                     ]}
                   >
-                    <Text style={styles.clueNumberText}>{isRead ? '✓' : index + 1}</Text>
+                    <Text style={styles.clueNumberText}>{isRead ? '✓' : '?'}</Text>
                   </Pressable>
                 );
               })}
@@ -516,7 +523,7 @@ export default function App() {
 
             {revealed.length === 0 && !answerShown && (
               <Text style={styles.cardHint}>
-                👆 {players[turn].name}, escolha um número para a primeira dica
+                👆 {players[turn].name}, toque em uma dica para revelar
               </Text>
             )}
 
@@ -528,7 +535,7 @@ export default function App() {
                 ]}
               >
                 <Text style={[styles.latestClueLabel, { color: theme.dark }]}>
-                  Dica {lastClue + 1}
+                  Nova dica
                 </Text>
                 <Text style={styles.latestClueText}>{card.clues[lastClue]}</Text>
               </Animated.View>
@@ -538,7 +545,7 @@ export default function App() {
               <View style={styles.clueList}>
                 {revealed.slice(0, -1).map((index) => (
                   <Text key={index} style={styles.clueText}>
-                    ✓ {index + 1}. {card.clues[index]}
+                    ✓ {card.clues[index]}
                   </Text>
                 ))}
               </View>
