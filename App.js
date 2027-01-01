@@ -11,7 +11,21 @@ import {
   View,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { Audio } from 'expo-av';
 import cardsData from './data/cards.json';
+import { SOUNDS } from './data/sounds';
+
+async function playSound(name) {
+  try {
+    const { sound } = await Audio.Sound.createAsync({ uri: SOUNDS[name] });
+    await sound.playAsync();
+    sound.setOnPlaybackStatusUpdate((status) => {
+      if (status.didJustFinish) sound.unloadAsync();
+    });
+  } catch (error) {
+    // som é opcional; ignora falhas
+  }
+}
 
 const MAX_PLAYERS = 8;
 const MIN_PLAYERS = 2;
@@ -130,6 +144,10 @@ export default function App() {
   const [appTheme, setAppTheme] = useState('escuro');
   const [matchLength, setMatchLength] = useState(20);
   const [timerOn, setTimerOn] = useState(false);
+  const [scoreLimit, setScoreLimit] = useState(0);
+  const [enabledCategories, setEnabledCategories] = useState(['Pessoa', 'Lugar', 'Coisa', 'Ano']);
+  const [soundOn, setSoundOn] = useState(true);
+  const sound = (name) => { if (soundOn) playSound(name); };
   const [timeLeft, setTimeLeft] = useState(60);
   const ui = APP_THEMES[appTheme];
   const deckAnim = useRef(new Animated.Value(0)).current;
@@ -209,7 +227,8 @@ export default function App() {
 
   function startGame() {
     setPlayers((current) => current.map((player) => ({ ...player, score: 0 })));
-    setDeck(shuffle(cardsData).slice(0, matchLength === 0 ? cardsData.length : matchLength));
+    const pool = cardsData.filter((card) => enabledCategories.includes(card.category));
+    setDeck(shuffle(pool).slice(0, matchLength === 0 ? pool.length : matchLength));
     setCardIndex(0);
     setRevealed([]);
     setTurn(0);
@@ -219,6 +238,7 @@ export default function App() {
   }
 
   function drawCard() {
+    sound('flip');
     Animated.sequence([
       Animated.timing(deckAnim, { toValue: 1, duration: 350, useNativeDriver: true }),
     ]).start(() => {
@@ -228,7 +248,13 @@ export default function App() {
   }
 
   function nextCard() {
+    if (scoreLimit > 0 && players.some((player) => player.score >= scoreLimit)) {
+      sound('win');
+      setScreen('ranking');
+      return;
+    }
     if (cardIndex + 1 >= deck.length) {
+      sound('win');
       setScreen('ranking');
       return;
     }
@@ -242,6 +268,7 @@ export default function App() {
 
   function revealClue(index) {
     if (answerShown || revealed.includes(index)) return;
+    sound('tick');
     setRevealed((current) => [...current, index]);
   }
 
@@ -254,11 +281,13 @@ export default function App() {
     );
     setLastPoints(pointsNow);
     Vibration.vibrate([0, 80, 60, 140]);
+    sound('correct');
     setAnswerShown(true);
   }
 
   function guessWrong() {
     if (answerShown) return;
+    sound('wrong');
     setTurn((current) => (current + 1) % players.length);
   }
 
@@ -372,6 +401,70 @@ export default function App() {
             />
             <Pressable style={styles.smallButton} onPress={addPlayer}>
               <Text style={styles.smallButtonText}>＋ Adicionar</Text>
+            </Pressable>
+          </View>
+
+          <Text style={[styles.sectionTitle, { color: ui.text }]}>Temas das cartas</Text>
+          <View style={styles.themeRow}>
+            {Object.entries(CATEGORY_THEME).map(([category, theme]) => {
+              const enabled = enabledCategories.includes(category);
+              return (
+                <Pressable
+                  key={category}
+                  onPress={() =>
+                    setEnabledCategories((current) =>
+                      enabled
+                        ? current.length > 1
+                          ? current.filter((item) => item !== category)
+                          : current
+                        : [...current, category],
+                    )
+                  }
+                  style={[
+                    styles.themeChip,
+                    {
+                      backgroundColor: enabled ? theme.color : ui.surface,
+                      borderColor: enabled ? theme.color : 'transparent',
+                      opacity: enabled ? 1 : 0.55,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.themeChipText, { color: enabled ? '#fff' : ui.text }]}>
+                    {theme.emoji} {category}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Text style={[styles.sectionTitle, { color: ui.text }]}>Limite de pontuação</Text>
+          <View style={styles.themeRow}>
+            {[0, 30, 50, 100].map((value) => (
+              <Pressable
+                key={value}
+                onPress={() => setScoreLimit(value)}
+                style={[
+                  styles.themeChip,
+                  { backgroundColor: ui.surface, borderColor: scoreLimit === value ? ui.accent : 'transparent' },
+                ]}
+              >
+                <Text style={[styles.themeChipText, { color: ui.text }]}>
+                  {value === 0 ? 'Sem limite' : `${value} pontos`}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <View style={styles.themeRow}>
+            <Pressable
+              onPress={() => setSoundOn((current) => !current)}
+              style={[
+                styles.themeChip,
+                { backgroundColor: ui.surface, borderColor: soundOn ? ui.accent : 'transparent' },
+              ]}
+            >
+              <Text style={[styles.themeChipText, { color: ui.text }]}>
+                🔊 Sons: {soundOn ? 'ligados' : 'desligados'}
+              </Text>
             </Pressable>
           </View>
 
