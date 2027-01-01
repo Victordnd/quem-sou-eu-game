@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Quem Sou Eu?",
+    "slug": "quem-sou-eu-game",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "quemsoueu",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "com.victordnd.quemsoueu"
+    },
+    "ios": {
+      "supportsTablet": true
+    }
+  }
+}
