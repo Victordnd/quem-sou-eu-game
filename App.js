@@ -35,6 +35,10 @@ const CATEGORY_THEME = {
   Lugar: { emoji: '🌍', color: '#06b6d4', dark: '#155e75', soft: '#cffafe' },
   Coisa: { emoji: '🧩', color: '#a855f7', dark: '#6b21a8', soft: '#f3e8ff' },
   Ano: { emoji: '📅', color: '#ec4899', dark: '#9d174d', soft: '#fce7f3' },
+  Filme: { emoji: '🎬', color: '#ef4444', dark: '#991b1b', soft: '#fee2e2' },
+  Jogo: { emoji: '🎮', color: '#22c55e', dark: '#166534', soft: '#dcfce7' },
+  Anime: { emoji: '⛩️', color: '#f97316', dark: '#9a3412', soft: '#ffedd5' },
+  Desenho: { emoji: '🎨', color: '#3b82f6', dark: '#1e40af', soft: '#dbeafe' },
 };
 
 const PLAYER_COLORS = [
@@ -147,7 +151,7 @@ export default function App() {
   const [matchLength, setMatchLength] = useState(20);
   const [timerOn, setTimerOn] = useState(false);
   const [scoreLimit, setScoreLimit] = useState(0);
-  const [enabledCategories, setEnabledCategories] = useState(['Pessoa', 'Lugar', 'Coisa', 'Ano']);
+  const [enabledCategories, setEnabledCategories] = useState(['Pessoa', 'Lugar', 'Coisa', 'Ano', 'Filme', 'Jogo', 'Anime', 'Desenho']);
   const [soundOn, setSoundOn] = useState(true);
   const sound = (name) => { if (soundOn) playSound(name); };
   const [timeLeft, setTimeLeft] = useState(60);
