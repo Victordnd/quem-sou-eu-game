@@ -144,7 +144,7 @@ function Confetti({ active }) {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState('setup');
+  const [screen, setScreen] = useState('home');
   const [nameInput, setNameInput] = useState('');
   const [players, setPlayers] = useState([]);
   const [deck, setDeck] = useState([]);
@@ -397,8 +397,64 @@ export default function App() {
             </Animated.View>
           </Pressable>
           <Text style={[styles.hint, { color: ui.muted }]}>👆 Toque no baralho para puxar uma carta</Text>
-          {themeSelector}
         </View>
+      </SafeAreaView>
+    );
+  }
+
+
+  if (screen === 'home') {
+    return (
+      <SafeAreaView style={[styles.safe, { backgroundColor: ui.bg }]}>
+        <StatusBar style="light" />
+        <View style={[styles.container, styles.homeContainer]}>
+          <View style={[styles.logoBadge, { backgroundColor: ui.accent }]}>
+            <Text style={styles.logoMark}>?</Text>
+          </View>
+          <Text style={[styles.title, { color: ui.text }]}>▶️ Nova partida</Text>
+          <Pressable style={[styles.bigButton, { backgroundColor: ui.accent }]} onPress={() => setScreen('setup')}>
+            <Text style={styles.bigButtonText}>▶️ Iniciar</Text>
+          </Pressable>
+          <Pressable style={styles.ghostButton} onPress={() => setScreen('settings')}>
+            <Text style={styles.ghostButtonText}>⚙️ Configurações</Text>
+          </Pressable>
+          <Text style={[styles.hint, { color: ui.muted }]}>
+            {cardsData.length} cartas · {Object.keys(CATEGORY_THEME).length} temas
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (screen === 'settings') {
+    return (
+      <SafeAreaView style={[styles.safe, { backgroundColor: ui.bg }]}>
+        <StatusBar style="light" />
+        <ScrollView contentContainerStyle={styles.container}>
+          <Text style={[styles.title, { color: ui.text }]}>⚙️ Configurações</Text>
+
+          <Text style={[styles.sectionTitle, { color: ui.text }]}>Tema visual</Text>
+          {themeSelector}
+
+          <Text style={[styles.sectionTitle, { color: ui.text }]}>Sons</Text>
+          <View style={styles.themeRow}>
+            <Pressable
+              onPress={() => setSoundOn((current) => !current)}
+              style={[
+                styles.themeChip,
+                { backgroundColor: ui.surface, borderColor: soundOn ? ui.accent : 'transparent' },
+              ]}
+            >
+              <Text style={[styles.themeChipText, { color: ui.text }]}>
+                🔊 Sons: {soundOn ? 'ligados' : 'desligados'}
+              </Text>
+            </Pressable>
+          </View>
+
+          <Pressable style={styles.ghostButton} onPress={() => setScreen('home')}>
+            <Text style={styles.ghostButtonText}>⬅️ Voltar ao menu</Text>
+          </Pressable>
+        </ScrollView>
       </SafeAreaView>
     );
   }
@@ -411,12 +467,7 @@ export default function App() {
           <View style={[styles.logoBadge, { backgroundColor: ui.accent }]}>
             <Text style={styles.logoMark}>?</Text>
           </View>
-          <Text style={[styles.title, { color: ui.text }]}>Quem Sou Eu?</Text>
-          <Text style={styles.subtitle}>
-            Um celular para a mesa. A cada carta um jogador é o leitor 📖 e os
-            outros tentam acertar: quanto menos dicas, mais pontos para quem
-            acerta — e o leitor ganha 1 ponto por dica lida.
-          </Text>
+          <Text style={[styles.title, { color: ui.text }]}>▶️ Nova partida</Text>
 
           <View style={styles.categoryRow}>
             {Object.entries(CATEGORY_THEME).map(([name, item]) => (
@@ -533,20 +584,6 @@ export default function App() {
               </Pressable>
             ))}
           </View>
-          <View style={styles.themeRow}>
-            <Pressable
-              onPress={() => setSoundOn((current) => !current)}
-              style={[
-                styles.themeChip,
-                { backgroundColor: ui.surface, borderColor: soundOn ? ui.accent : 'transparent' },
-              ]}
-            >
-              <Text style={[styles.themeChipText, { color: ui.text }]}>
-                🔊 Sons: {soundOn ? 'ligados' : 'desligados'}
-              </Text>
-            </Pressable>
-          </View>
-
           <Text style={[styles.sectionTitle, { color: ui.text }]}>Duração da partida</Text>
           <View style={styles.themeRow}>
             {[10, 20, 30, 0].map((value) => (
@@ -588,8 +625,9 @@ export default function App() {
           <Text style={[styles.hint, { color: ui.muted }]}>
             Mínimo de {MIN_PLAYERS} jogadores · baralho com {cardsData.length} cartas
           </Text>
-          <Text style={[styles.sectionTitle, { color: ui.text }]}>Tema</Text>
-          {themeSelector}
+          <Pressable style={styles.ghostButton} onPress={() => setScreen('home')}>
+            <Text style={styles.ghostButtonText}>⬅️ Voltar ao menu</Text>
+          </Pressable>
         </ScrollView>
       </SafeAreaView>
     );
@@ -622,7 +660,7 @@ export default function App() {
           <Pressable style={[styles.bigButton, { backgroundColor: ui.accent }]} onPress={startGame}>
             <Text style={styles.bigButtonText}>🔄 Jogar de novo</Text>
           </Pressable>
-          <Pressable style={styles.ghostButton} onPress={() => setScreen('setup')}>
+          <Pressable style={styles.ghostButton} onPress={() => setScreen('home')}>
             <Text style={styles.ghostButtonText}>Trocar jogadores</Text>
           </Pressable>
         </ScrollView>
@@ -830,6 +868,7 @@ export default function App() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0f172a' },
+  homeContainer: { flex: 1, justifyContent: 'center' },
   container: { padding: 20, paddingBottom: 40, gap: 14 },
   logoBadge: {
     alignSelf: 'center', width: 84, height: 84, borderRadius: 24,
