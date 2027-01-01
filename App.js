@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  Vibration,
   View,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -127,6 +128,9 @@ export default function App() {
   const [readerPeeking, setReaderPeeking] = useState(false);
   const [clueOrder, setClueOrder] = useState([]);
   const [appTheme, setAppTheme] = useState('escuro');
+  const [matchLength, setMatchLength] = useState(20);
+  const [timerOn, setTimerOn] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(60);
   const ui = APP_THEMES[appTheme];
   const deckAnim = useRef(new Animated.Value(0)).current;
 
@@ -149,6 +153,22 @@ export default function App() {
       setClueOrder(shuffle(deck[cardIndex].clues.map((_, i) => i)));
     }
   }, [cardIndex, deck]);
+
+  useEffect(() => {
+    if (!timerOn || screen !== 'game' || answerShown) return undefined;
+    setTimeLeft(60);
+    const interval = setInterval(() => {
+      setTimeLeft((current) => {
+        if (current <= 1) {
+          clearInterval(interval);
+          Vibration.vibrate([0, 200, 100, 200]);
+          return 0;
+        }
+        return current - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [timerOn, screen, cardIndex, answerShown]);
 
   useEffect(() => {
     cardAnim.setValue(0);
@@ -189,7 +209,7 @@ export default function App() {
 
   function startGame() {
     setPlayers((current) => current.map((player) => ({ ...player, score: 0 })));
-    setDeck(shuffle(cardsData));
+    setDeck(shuffle(cardsData).slice(0, matchLength === 0 ? cardsData.length : matchLength));
     setCardIndex(0);
     setRevealed([]);
     setTurn(0);
@@ -233,6 +253,7 @@ export default function App() {
       ),
     );
     setLastPoints(pointsNow);
+    Vibration.vibrate([0, 80, 60, 140]);
     setAnswerShown(true);
   }
 
@@ -354,6 +375,37 @@ export default function App() {
             </Pressable>
           </View>
 
+          <Text style={[styles.sectionTitle, { color: ui.text }]}>Duração da partida</Text>
+          <View style={styles.themeRow}>
+            {[10, 20, 30, 0].map((value) => (
+              <Pressable
+                key={value}
+                onPress={() => setMatchLength(value)}
+                style={[
+                  styles.themeChip,
+                  { backgroundColor: ui.surface, borderColor: matchLength === value ? ui.accent : 'transparent' },
+                ]}
+              >
+                <Text style={[styles.themeChipText, { color: ui.text }]}>
+                  {value === 0 ? 'Baralho todo' : `${value} cartas`}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <View style={styles.themeRow}>
+            <Pressable
+              onPress={() => setTimerOn((current) => !current)}
+              style={[
+                styles.themeChip,
+                { backgroundColor: ui.surface, borderColor: timerOn ? ui.accent : 'transparent' },
+              ]}
+            >
+              <Text style={[styles.themeChipText, { color: ui.text }]}>
+                ⏱️ Cronômetro de 60s por carta: {timerOn ? 'ligado' : 'desligado'}
+              </Text>
+            </Pressable>
+          </View>
+
           <Pressable
             style={[styles.bigButton, { backgroundColor: ui.accent }, players.length < MIN_PLAYERS && styles.disabled]}
             onPress={startGame}
@@ -468,7 +520,7 @@ export default function App() {
           />
         </View>
         <Text style={[styles.deckInfo, { color: ui.muted }]}>
-          {deck.length - cardIndex} cartas no baralho
+          {deck.length - cardIndex} cartas no baralho{timerOn && !answerShown ? ` · ⏱️ ${timeLeft}s` : ''}
         </Text>
 
         <Animated.View style={[styles.card, { backgroundColor: ui.cardBg }, cardTransform]}>
@@ -500,7 +552,7 @@ export default function App() {
             )}
 
             <View style={styles.clueGrid}>
-              {(clueOrder.length ? clueOrder : card.clues.map((_, i) => i)).map((index) => {
+              {(clueOrder.length ? clueOrder : card.clues.map((_, i) => i)).map((index, position) => {
                 const isRead = revealed.includes(index);
                 const isLast = index === lastClue;
                 return (
@@ -515,7 +567,7 @@ export default function App() {
                       pressed && !isRead && styles.clueNumberPressed,
                     ]}
                   >
-                    <Text style={styles.clueNumberText}>{isRead ? '✓' : '?'}</Text>
+                    <Text style={styles.clueNumberText}>{isRead ? '✓' : position + 1}</Text>
                   </Pressable>
                 );
               })}
@@ -523,7 +575,7 @@ export default function App() {
 
             {revealed.length === 0 && !answerShown && (
               <Text style={styles.cardHint}>
-                👆 {players[turn].name}, toque em uma dica para revelar
+                👆 {players[turn].name}, escolha um número para a primeira dica
               </Text>
             )}
 
