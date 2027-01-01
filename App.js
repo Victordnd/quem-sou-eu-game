@@ -163,6 +163,7 @@ export default function App() {
   const [scoreLimit, setScoreLimit] = useState(0);
   const [enabledCategories, setEnabledCategories] = useState(['Pessoa', 'Lugar', 'Coisa', 'Ano', 'Filme', 'Jogo', 'Anime', 'Desenho']);
   const [soundOn, setSoundOn] = useState(true);
+  const [singleThemeMode, setSingleThemeMode] = useState(false);
   const sound = (name) => { if (soundOn) playSound(name); };
   const [timeLeft, setTimeLeft] = useState(60);
   const ui = APP_THEMES[appTheme];
@@ -173,7 +174,12 @@ export default function App() {
   const pointsAnim = useRef(new Animated.Value(1)).current;
 
   const card = deck[cardIndex];
-  const theme = card ? CATEGORY_THEME[card.category] : CATEGORY_THEME.Pessoa;
+  const displayCategory = card
+    ? enabledCategories.includes(card.category)
+      ? card.category
+      : (card.tags || []).find((tag) => enabledCategories.includes(tag)) || card.category
+    : 'Pessoa';
+  const theme = CATEGORY_THEME[displayCategory] || CATEGORY_THEME.Pessoa;
   const cluesRead = revealed.length;
   const pointsNow = card ? Math.max(1, card.clues.length + 1 - cluesRead) : 0;
   const lastClue = revealed.length ? revealed[revealed.length - 1] : null;
@@ -322,6 +328,14 @@ export default function App() {
     });
   }
 
+  function skipCard() {
+    if (answerShown) return;
+    sound('flip');
+    setLastPoints(0);
+    setLastReaderPoints(0);
+    nextCard();
+  }
+
   function giveUpCard() {
     setPlayers((current) =>
       current.map((player, index) =>
@@ -444,19 +458,46 @@ export default function App() {
 
           <Text style={[styles.sectionTitle, { color: ui.text }]}>Temas das cartas</Text>
           <View style={styles.themeRow}>
+            <Pressable
+              onPress={() => setSingleThemeMode(true)}
+              style={[styles.themeChip, { backgroundColor: ui.surface, borderColor: singleThemeMode ? ui.accent : 'transparent' }]}
+            >
+              <Text style={[styles.themeChipText, { color: ui.text }]}>🎯 Um tema só</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setSingleThemeMode(false)}
+              style={[styles.themeChip, { backgroundColor: ui.surface, borderColor: !singleThemeMode ? ui.accent : 'transparent' }]}
+            >
+              <Text style={[styles.themeChipText, { color: ui.text }]}>🧩 Vários temas</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => { setSingleThemeMode(false); setEnabledCategories(Object.keys(CATEGORY_THEME)); }}
+              style={[styles.themeChip, { backgroundColor: ui.surface, borderColor: 'transparent' }]}
+            >
+              <Text style={[styles.themeChipText, { color: ui.text }]}>🌐 Todos</Text>
+            </Pressable>
+          </View>
+          <Text style={[styles.hint, { color: ui.muted }]}>
+            {singleThemeMode
+              ? 'Toque em um tema para jogar só com ele.'
+              : `${enabledCategories.length} tema(s) selecionado(s) — toque para ligar/desligar.`}
+          </Text>
+          <View style={styles.themeRow}>
             {Object.entries(CATEGORY_THEME).map(([category, theme]) => {
               const enabled = enabledCategories.includes(category);
               return (
                 <Pressable
                   key={category}
                   onPress={() =>
-                    setEnabledCategories((current) =>
-                      enabled
-                        ? current.length > 1
-                          ? current.filter((item) => item !== category)
-                          : current
-                        : [...current, category],
-                    )
+                    singleThemeMode
+                      ? setEnabledCategories([category])
+                      : setEnabledCategories((current) =>
+                          enabled
+                            ? current.length > 1
+                              ? current.filter((item) => item !== category)
+                              : current
+                            : [...current, category],
+                        )
                   }
                   style={[
                     styles.themeChip,
@@ -657,7 +698,7 @@ export default function App() {
         <Animated.View style={[styles.card, { backgroundColor: ui.cardBg }, cardTransform]}>
           <View style={[styles.cardHeader, { backgroundColor: theme.color }]}>
             <Text style={styles.cardHeaderEmoji}>{theme.emoji}</Text>
-            <Text style={styles.cardHeaderText}>{card.category}</Text>
+            <Text style={styles.cardHeaderText}>{displayCategory}</Text>
             <Animated.View
               style={[styles.pointsBadge, { transform: [{ scale: pointsAnim }] }]}
             >
@@ -767,6 +808,9 @@ export default function App() {
                 <Text style={styles.ghostButtonText}>🏳️ Desistir</Text>
               </Pressable>
             </View>
+            <Pressable style={styles.ghostButton} onPress={skipCard}>
+              <Text style={styles.ghostButtonText}>⏭️ Pular carta (sem pontos)</Text>
+            </Pressable>
           </>
         ) : (
           <Pressable style={[styles.bigButton, { backgroundColor: ui.accent }]} onPress={nextCard}>

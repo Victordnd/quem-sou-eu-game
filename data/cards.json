@@ -16512,18 +16512,18 @@
   {
     "id": "ciencia-024",
     "category": "Ciência",
-    "answer": "Foguete",
+    "answer": "Relâmpago",
     "clues": [
-      "Funciona expelindo gases para trás em alta velocidade.",
-      "Levou astronautas à Lua no programa Apollo.",
-      "A SpaceX reutiliza partes dele após o pouso.",
-      "Precisa atingir cerca de 28 mil km/h para entrar em órbita.",
-      "É usado para lançar satélites ao espaço.",
-      "Tem motores potentes que queimam combustível e oxigênio.",
-      "Decola verticalmente soltando fogo e fumaça.",
-      "É o veículo que leva naves e astronautas ao espaço.",
-      "Saturno V foi um dos mais poderosos já construídos.",
-      "É o que decola para o espaço com astronautas a bordo."
+      "Nasço do atrito entre cristais de gelo dentro de uma nuvem.",
+      "Minha descarga pode aquecer o ar a temperaturas maiores que a superfície do Sol.",
+      "Viajo a cerca de um terço da velocidade da luz.",
+      "Posso atingir o solo ou saltar de uma nuvem para outra.",
+      "Meu clarão é visto antes do som chegar aos ouvidos.",
+      "Costumo procurar o ponto mais alto do terreno.",
+      "Um para-raios foi inventado para me conduzir com segurança à terra.",
+      "Apareço nas tempestades, acompanhado de trovões.",
+      "Sou um clarão elétrico que corta o céu em dias de chuva forte.",
+      "Sou o raio que risca as nuvens durante uma tempestade."
     ],
     "tags": [
       "Ciência"
@@ -18627,18 +18627,18 @@
   {
     "id": "esporte-012",
     "category": "Esporte",
-    "answer": "Skate",
+    "answer": "Triatlo",
     "clues": [
-      "Nasci na Califórnia nos anos 1950.",
-      "Surfistas me criaram para treinar fora do mar.",
-      "Tenho quatro rodinhas e uma tábua de madeira.",
-      "O ollie é meu salto mais básico.",
-      "Pistas com rampas e bowls são meus cenários.",
-      "Rayssa Leal é uma estrela brasileira minha.",
-      "Estreei nos Jogos Olímpicos de Tóquio 2020.",
-      "Manobras em corrimãos fazem parte do meu estilo.",
-      "Uso tênis largos e roupas largas na minha cultura.",
-      "Ando sobre uma prancha com rodas fazendo manobras."
+      "Nasci na Califórnia, nos anos 1970, como desafio entre amigos.",
+      "Virei esporte olímpico em Sydney, no ano 2000.",
+      "Minha versão mais extrema se chama Ironman.",
+      "Exijo resistência em três modalidades seguidas, sem pausa longa entre elas.",
+      "A transição rápida entre as etapas também faz parte da disputa.",
+      "Começo na água, geralmente no mar ou em um lago.",
+      "Depois da água, encaro quilômetros sobre duas rodas.",
+      "Termino a prova correndo, já com as pernas pesadas.",
+      "Nadar, pedalar e correr: esse é o meu trio.",
+      "Sou a prova que combina natação, ciclismo e corrida."
     ]
   },
   {
@@ -22937,5 +22937,22 @@
       "Sou o tremor de terra que sacode tudo."
     ],
     "id": "natureza-075"
+  },
+  {
+    "id": "natureza-076",
+    "answer": "Geleira",
+    "category": "Natureza",
+    "clues": [
+      "Posso guardar água doce por milhares de anos.",
+      "Nasço da neve que se compacta camada sobre camada.",
+      "Movo-me tão devagar que pareço parada, mas avanço alguns centímetros por dia.",
+      "Ao derreter, alimento rios mesmo nas estações secas.",
+      "Quando um pedaço meu se desprende no mar, nasce um iceberg.",
+      "Esculpo vales em forma de U ao longo de milênios.",
+      "Minha cor pode ser azulada, de tão densa que sou.",
+      "Estou encolhendo em quase todo o planeta com o aquecimento global.",
+      "Sou um rio de gelo que desce das montanhas.",
+      "Sou a imensa massa de gelo das regiões polares e das altas montanhas."
+    ]
   }
 ]
