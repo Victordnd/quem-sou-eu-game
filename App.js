@@ -39,6 +39,16 @@ const CATEGORY_THEME = {
   Jogo: { emoji: '🎮', color: '#22c55e', dark: '#166534', soft: '#dcfce7' },
   Anime: { emoji: '⛩️', color: '#f97316', dark: '#9a3412', soft: '#ffedd5' },
   Desenho: { emoji: '🎨', color: '#3b82f6', dark: '#1e40af', soft: '#dbeafe' },
+  Geografia: { emoji: '🌍', color: '#0891b2', dark: '#155e75', soft: '#cffafe' },
+  'Conhecimentos Gerais': { emoji: '🧠', color: '#7c3aed', dark: '#4c1d95', soft: '#ede9fe' },
+  Esporte: { emoji: '⚽', color: '#16a34a', dark: '#14532d', soft: '#dcfce7' },
+  Música: { emoji: '🎵', color: '#db2777', dark: '#831843', soft: '#fce7f3' },
+  História: { emoji: '🏛️', color: '#b45309', dark: '#78350f', soft: '#fef3c7' },
+  Ciência: { emoji: '🔬', color: '#0d9488', dark: '#134e4a', soft: '#ccfbf1' },
+  Brasil: { emoji: '🇧🇷', color: '#65a30d', dark: '#365314', soft: '#ecfccb' },
+  'Mundo Geek': { emoji: '🦸', color: '#9333ea', dark: '#581c87', soft: '#f3e8ff' },
+  Natureza: { emoji: '🐾', color: '#059669', dark: '#064e3b', soft: '#d1fae5' },
+  Comida: { emoji: '🍕', color: '#ea580c', dark: '#7c2d12', soft: '#ffedd5' },
 };
 
 const PLAYER_COLORS = [
@@ -233,7 +243,11 @@ export default function App() {
 
   function startGame() {
     setPlayers((current) => current.map((player) => ({ ...player, score: 0 })));
-    const pool = cardsData.filter((card) => enabledCategories.includes(card.category));
+    const pool = cardsData.filter(
+      (card) =>
+        enabledCategories.includes(card.category) ||
+        (card.tags || []).some((tag) => enabledCategories.includes(tag)),
+    );
     setDeck(shuffle(pool).slice(0, matchLength === 0 ? pool.length : matchLength));
     setCardIndex(0);
     setRevealed([]);
