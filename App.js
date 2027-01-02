@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Audio } from 'expo-av';
+import { LinearGradient } from 'expo-linear-gradient';
 import cardsData from './data/cards.json';
 import { SOUNDS } from './data/sounds';
 
@@ -57,6 +58,11 @@ const PLAYER_COLORS = [
 ];
 
 const APP_THEMES = {
+  festa: {
+    label: '🎉 Festa', bg: '#7c3aed', surface: 'rgba(255,255,255,0.16)', text: '#ffffff',
+    muted: '#e9d5ff', cardBg: '#ffffff', cardText: '#1e1b4b', accent: '#22c55e',
+    gradient: ['#7c3aed', '#db2777'],
+  },
   escuro: {
     label: '🌙 Escuro', bg: '#0f172a', surface: '#1e293b', text: '#f8fafc',
     muted: '#94a3b8', cardBg: '#f8fafc', cardText: '#0f172a', accent: '#22c55e',
@@ -143,6 +149,20 @@ function Confetti({ active }) {
   );
 }
 
+function PartyBackground({ ui, children }) {
+  if (ui.gradient) {
+    return (
+      <LinearGradient colors={ui.gradient} style={styles.safe}>
+        <SafeAreaView style={styles.safeInner}>{children}</SafeAreaView>
+      </LinearGradient>
+    );
+  }
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: ui.bg }]}>{children}</SafeAreaView>
+  );
+}
+
+
 export default function App() {
   const [screen, setScreen] = useState('home');
   const [nameInput, setNameInput] = useState('');
@@ -157,13 +177,14 @@ export default function App() {
   const [lastPoints, setLastPoints] = useState(null);
   const [readerPeeking, setReaderPeeking] = useState(false);
   const [clueOrder, setClueOrder] = useState([]);
-  const [appTheme, setAppTheme] = useState('escuro');
+  const [appTheme, setAppTheme] = useState('festa');
   const [matchLength, setMatchLength] = useState(20);
   const [timerOn, setTimerOn] = useState(false);
   const [scoreLimit, setScoreLimit] = useState(0);
   const [enabledCategories, setEnabledCategories] = useState(['Pessoa', 'Lugar', 'Coisa', 'Ano', 'Filme', 'Jogo', 'Anime', 'Desenho']);
   const [soundOn, setSoundOn] = useState(true);
   const [singleThemeMode, setSingleThemeMode] = useState(false);
+  const [showPreviousClues, setShowPreviousClues] = useState(false);
   const sound = (name) => { if (soundOn) playSound(name); };
   const [timeLeft, setTimeLeft] = useState(60);
   const ui = APP_THEMES[appTheme];
@@ -257,6 +278,7 @@ export default function App() {
     setDeck(shuffle(pool).slice(0, matchLength === 0 ? pool.length : matchLength));
     setCardIndex(0);
     setRevealed([]);
+    setShowPreviousClues(false);
     setReader(0);
     setTurn(players.length > 1 ? 1 : 0);
     setAnswerShown(false);
@@ -287,6 +309,7 @@ export default function App() {
     }
     setCardIndex((current) => current + 1);
     setRevealed([]);
+    setShowPreviousClues(false);
     setAnswerShown(false);
     setLastPoints(null);
     setLastReaderPoints(0);
@@ -367,7 +390,7 @@ export default function App() {
   if (screen === 'draw') {
     const remaining = deck.length - cardIndex;
     return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: ui.bg }]}>
+      <PartyBackground ui={ui}>
         <StatusBar style={appTheme === 'claro' ? 'dark' : 'light'} />
         <View style={styles.drawContainer}>
           <Text style={[styles.title, { color: ui.text }]}>Baralho</Text>
@@ -398,14 +421,14 @@ export default function App() {
           </Pressable>
           <Text style={[styles.hint, { color: ui.muted }]}>👆 Toque no baralho para puxar uma carta</Text>
         </View>
-      </SafeAreaView>
+      </PartyBackground>
     );
   }
 
 
   if (screen === 'home') {
     return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: ui.bg }]}>
+      <PartyBackground ui={ui}>
         <StatusBar style="light" />
         <View style={[styles.container, styles.homeContainer]}>
           <View style={[styles.logoBadge, { backgroundColor: ui.accent }]}>
@@ -422,13 +445,13 @@ export default function App() {
             {cardsData.length} cartas · {Object.keys(CATEGORY_THEME).length} temas
           </Text>
         </View>
-      </SafeAreaView>
+      </PartyBackground>
     );
   }
 
   if (screen === 'settings') {
     return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: ui.bg }]}>
+      <PartyBackground ui={ui}>
         <StatusBar style="light" />
         <ScrollView contentContainerStyle={styles.container}>
           <Text style={[styles.title, { color: ui.text }]}>⚙️ Configurações</Text>
@@ -455,13 +478,13 @@ export default function App() {
             <Text style={styles.ghostButtonText}>⬅️ Voltar ao menu</Text>
           </Pressable>
         </ScrollView>
-      </SafeAreaView>
+      </PartyBackground>
     );
   }
 
   if (screen === 'setup') {
     return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: ui.bg }]}>
+      <PartyBackground ui={ui}>
         <StatusBar style="light" />
         <ScrollView contentContainerStyle={styles.container}>
           <View style={[styles.logoBadge, { backgroundColor: ui.accent }]}>
@@ -629,14 +652,14 @@ export default function App() {
             <Text style={styles.ghostButtonText}>⬅️ Voltar ao menu</Text>
           </Pressable>
         </ScrollView>
-      </SafeAreaView>
+      </PartyBackground>
     );
   }
 
   if (screen === 'ranking') {
     const medals = ['🥇', '🥈', '🥉'];
     return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: ui.bg }]}>
+      <PartyBackground ui={ui}>
         <StatusBar style="light" />
         <Confetti active />
         <ScrollView contentContainerStyle={styles.container}>
@@ -664,7 +687,7 @@ export default function App() {
             <Text style={styles.ghostButtonText}>Trocar jogadores</Text>
           </Pressable>
         </ScrollView>
-      </SafeAreaView>
+      </PartyBackground>
     );
   }
 
@@ -693,7 +716,7 @@ export default function App() {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: ui.bg }]}>
+    <PartyBackground ui={ui}>
       <StatusBar style="light" />
       <Confetti active={answerShown && lastPoints > 0} />
       <ScrollView contentContainerStyle={styles.container}>
@@ -715,20 +738,11 @@ export default function App() {
                   {player.name.charAt(0).toUpperCase()}
                 </Text>
               </View>
-              <Text style={styles.scoreChipName}>{index === reader ? '📖 ' : index === turn && !answerShown ? '🎯 ' : ''}{player.name}</Text>
-              <Text style={styles.scoreChipPoints}>{player.score}</Text>
+              <Text style={styles.scoreChipPoints}>{index === reader ? '📖' : index === turn && !answerShown ? '🎯' : ''} {player.score}</Text>
             </View>
           ))}
         </View>
 
-        <View style={styles.deckBar}>
-          <View
-            style={[
-              styles.deckBarFill,
-              { width: `${((cardIndex + 1) / deck.length) * 100}%`, backgroundColor: theme.color },
-            ]}
-          />
-        </View>
         <Text style={[styles.deckInfo, { color: ui.muted }]}>
           {deck.length - cardIndex} cartas no baralho{timerOn && !answerShown ? ` · ⏱️ ${timeLeft}s` : ''}
         </Text>
@@ -804,13 +818,22 @@ export default function App() {
             )}
 
             {revealed.length > 1 && (
-              <View style={styles.clueList}>
-                {revealed.slice(0, -1).map((index) => (
-                  <Text key={index} style={styles.clueText}>
-                    ✓ {card.clues[index]}
+              <>
+                <Pressable onPress={() => setShowPreviousClues((v) => !v)}>
+                  <Text style={styles.previousToggle}>
+                    {showPreviousClues ? '▾ Ocultar dicas anteriores' : `▸ Ver dicas anteriores (${revealed.length - 1})`}
                   </Text>
-                ))}
-              </View>
+                </Pressable>
+                {showPreviousClues && (
+                  <View style={styles.clueList}>
+                    {revealed.slice(0, -1).map((index) => (
+                      <Text key={index} style={styles.clueText}>
+                        ✓ {card.clues[index]}
+                      </Text>
+                    ))}
+                  </View>
+                )}
+              </>
             )}
           </View>
         </Animated.View>
@@ -839,15 +862,15 @@ export default function App() {
               <Text style={styles.bigButtonText}>🎯 Acertei! (+{pointsNow})</Text>
             </Pressable>
             <View style={styles.actionRow}>
-              <Pressable style={[styles.ghostButton, styles.actionHalf]} onPress={guessWrong}>
-                <Text style={styles.ghostButtonText}>↪️ Errei, passa a vez</Text>
+              <Pressable style={[styles.outlineButton, styles.actionHalf]} onPress={guessWrong}>
+                <Text style={styles.outlineButtonText}>↪️ Errei</Text>
               </Pressable>
-              <Pressable style={[styles.ghostButton, styles.actionHalf]} onPress={giveUpCard}>
-                <Text style={styles.ghostButtonText}>🏳️ Desistir</Text>
+              <Pressable style={[styles.outlineButton, styles.actionHalf]} onPress={skipCard}>
+                <Text style={styles.outlineButtonText}>⏭️ Pular</Text>
               </Pressable>
             </View>
-            <Pressable style={styles.ghostButton} onPress={skipCard}>
-              <Text style={styles.ghostButtonText}>⏭️ Pular carta (sem pontos)</Text>
+            <Pressable onPress={giveUpCard}>
+              <Text style={[styles.smallLink, { color: ui.muted }]}>🏳️ Desistir e revelar a resposta</Text>
             </Pressable>
           </>
         ) : (
@@ -862,12 +885,13 @@ export default function App() {
           <Text style={styles.endButtonText}>Encerrar partida</Text>
         </Pressable>
       </ScrollView>
-    </SafeAreaView>
+    </PartyBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0f172a' },
+  safeInner: { flex: 1 },
   homeContainer: { flex: 1, justifyContent: 'center' },
   container: { padding: 20, paddingBottom: 40, gap: 14 },
   logoBadge: {
@@ -937,7 +961,7 @@ const styles = StyleSheet.create({
   deckBarFill: { height: '100%', borderRadius: 4 },
   deckInfo: { color: '#94a3b8', textAlign: 'center', fontSize: 13, marginTop: -6 },
   card: {
-    backgroundColor: '#f8fafc', borderRadius: 24, overflow: 'hidden',
+    backgroundColor: '#f8fafc', borderRadius: 28, overflow: 'hidden',
     minHeight: 380, elevation: 8,
     shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
@@ -1021,4 +1045,11 @@ const styles = StyleSheet.create({
   confettiLayer: {
     position: 'absolute', top: 0, left: 0, right: 0, height: 560, zIndex: 10,
   },
+  outlineButton: {
+    borderWidth: 2, borderColor: 'rgba(255,255,255,0.85)', borderRadius: 999,
+    paddingVertical: 14, alignItems: 'center',
+  },
+  outlineButtonText: { color: '#fff', fontSize: 17, fontWeight: '800' },
+  smallLink: { textAlign: 'center', fontSize: 14, fontWeight: '600', paddingVertical: 4 },
+  previousToggle: { color: '#64748b', fontSize: 14, fontWeight: '700', textAlign: 'center', paddingVertical: 6 },
 });
